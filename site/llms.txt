@@ -1,0 +1,9 @@
+# ylctl
+
+> Free, open-source (Apache-2.0) command-line tool by Netquor Technologies to find, diagnose and provision Yealink desk phones from inside the same network. Go, single binary, macOS/Linux/Windows.
+
+- Source: https://github.com/Netquor/ylctl
+- Install: go install github.com/Netquor/ylctl/cmd/ylctl@latest
+- Verified on Yealink T41S (firmware 66.85.0.79, 66.86.0.15). Not affiliated with Yealink.
+- Commands: discover, info, status, autop show/set, account show, adopt, provision-now, password, logs, capture, logo, screensaver, push.
+- Other Netquor projects: https://netquor.dev

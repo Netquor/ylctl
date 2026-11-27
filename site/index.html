@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ylctl | Yealink phone CLI: discover, provision and diagnose from a terminal</title>
+<meta name="description" content="ylctl is a free, open-source command-line tool to find, diagnose and provision Yealink desk phones (T41S) from your own network. Auto provision, SIP registration status, JSON output. By Netquor Technologies.">
+<meta name="keywords" content="ylctl, Yealink CLI, Yealink T41S, Yealink auto provision, Yealink provisioning server, Yealink command line, SIP phone provisioning, Yealink discovery, open source, Netquor, Fargo, Moorhead">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Netquor Technologies">
+<link rel="canonical" href="https://ylctl.netquor.dev/">
+<meta name="theme-color" content="#050912">
+<meta property="og:site_name" content="ylctl">
+<meta property="og:title" content="ylctl: drive Yealink phones from a terminal">
+<meta property="og:description" content="Find, diagnose and provision Yealink desk phones from the command line. Free, open source, Apache-2.0.">
+<meta property="og:image" content="https://ylctl.netquor.dev/assets/shots/og.png">
+<meta property="og:image:alt" content="ylctl terminal output showing Yealink phone registration status">
+<meta property="og:url" content="https://ylctl.netquor.dev/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ylctl.netquor.dev/assets/shots/og.png">
+<link rel="icon" type="image/svg+xml" href="assets/brand/icon-svg-favicon.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"ylctl","url":"https://ylctl.netquor.dev/","description":"Command-line tool to find, diagnose and provision Yealink desk phones from inside the same network.","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.1.0","license":"https://www.apache.org/licenses/LICENSE-2.0","codeRepository":"https://github.com/Netquor/ylctl","programmingLanguage":"Go","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://ylctl.netquor.dev/assets/shots/og.png","author":{"@type":"Organization","name":"Netquor Technologies","url":"https://netquor.com"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does ylctl work with Yealink T41S phones?","acceptedAnswer":{"@type":"Answer","text":"Yes. ylctl has been verified on two lab Yealink T41S phones (firmware 66.85.0.79 and 66.86.0.15). Other Yealink T4x models may work because they share a web interface, but they have not been verified. Test on a spare phone first."}},{"@type":"Question","name":"Is ylctl affiliated with Yealink?","acceptedAnswer":{"@type":"Answer","text":"No. ylctl is an independent open-source project from Netquor Technologies. It talks to the phone's own web interface and was reverse-engineered from it, so behavior can change between firmware versions."}},{"@type":"Question","name":"How do I point a Yealink phone at a provisioning server from the command line?","acceptedAnswer":{"@type":"Answer","text":"Use ylctl adopt with --url to set the Auto Provision server URL and trigger a fetch. Add --disable-dhcp and --disable-pnp to switch off DHCP option and PnP discovery, and --dry-run to preview the change first."}},{"@type":"Question","name":"Can ylctl lock my phone or factory reset it?","acceptedAnswer":{"@type":"Answer","text":"ylctl never retries a wrong password, so it will not lock the web login by repeated failures, and it stops at the first lock with exit code 5. This version has no factory reset, firmware upgrade, config import or reboot-on-write behavior."}},{"@type":"Question","name":"How are passwords and certificates handled?","acceptedAnswer":{"@type":"Answer","text":"Passwords are never flags. They come from YLCTL_PASSWORD, the OS keychain, or a prompt without echo. Phone TLS certificates are pinned on first use, and a changed fingerprint is always a hard error."}},{"@type":"Question","name":"Is ylctl free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is Apache-2.0 licensed and free to use, fork and improve. There is no telemetry and no self-update."}}]}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="ylctl home"><img src="assets/brand/icon-svg-nq-emblem-color-dark.svg" alt="" width="26" height="29"><span>ylctl<span class="dim"> by Netquor</span></span></a>
+  <nav class="topnav" aria-label="Primary"><a href="#screens">Screenshots</a><a href="#features">Features</a><a href="#install">Install</a><a href="#safety">Safety</a><a href="#faq">FAQ</a></nav>
+  <div class="actions"><a class="btn small ghost" href="https://github.com/Netquor/ylctl" rel="noopener">GitHub ↗</a>
+    <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle theme"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.6 8.6 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button></div>
+</header>
+<main id="main">
+<section id="top" class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="dot"></span> Open source · Apache-2.0 · Netquor Technologies</p>
+    <h1>Drive Yealink phones<br><span class="grad">from a terminal.</span></h1>
+    <p class="lede">ylctl finds Yealink desk phones on your network, reads their state, points them at a provisioning server and triggers a fetch. One static binary for macOS, Linux and Windows.</p>
+    <div class="cta-row"><a class="btn primary" href="#install">Install ylctl</a><a class="btn" href="https://github.com/Netquor/ylctl" rel="noopener">View on GitHub ↗</a><a class="quiet" href="https://netquor.dev" rel="noopener">netquor.dev ↗</a></div>
+  </div>
+  <div class="hero-card reveal-none"><div class="term"><div class="term-head"><i></i><i></i><i></i><span>ylctl</span></div><pre><code><span class="prompt">$</span> <span class="cmd">ylctl status 10.20.30.211</span>
+Network  DHCP, 10.20.30.211/255.255.255.0, gateway 10.20.30.1, DNS 1.1.1.1, 1.0.0.1
+VLAN     0
+Link     100Mbps Full Duplex
+Uptime   0 days 01:00
+
+ACCOUNT                  REGISTRATION  CODE
+1  1004@pbx.example.net  registered    <span class="b" style="color:#5df2b0">2</span>
+2  -                     disabled      <span class="d">0</span>
+3  -                     disabled      <span class="d">0</span>
+4  -                     disabled      <span class="d">0</span>
+5  -                     disabled      <span class="d">0</span>
+6  -                     disabled      <span class="d">0</span>
+</code></pre></div></div>
+</section>
+<section class="stats" aria-label="At a glance">
+  <div class="glass"><strong>Go</strong><span>single static binary</span></div>
+  <div class="glass"><strong>3 OSes</strong><span>macOS · Linux · Windows</span></div>
+  <div class="glass"><strong>0</strong><span>telemetry, no self-update</span></div>
+  <div class="glass" data-repo="Netquor/ylctl"><strong class="stars">★ <b>—</b></strong><span>GitHub stars</span></div>
+</section>
+
+<section id="screens" class="section">
+  <div class="section-head"><p class="eyebrow">Screenshots</p><h2>See it work.</h2>
+    <p class="muted">Real ylctl output, captured against the test phone bundled with the project (sanitized fixtures from real T41S units). Addresses are replaced with documentation-style IPs.</p></div>
+  <div class="shots">
+    <figure class="shot reveal "><div class="term"><div class="term-head"><i></i><i></i><i></i><span>ylctl</span></div><pre><code><span class="prompt">$</span> <span class="cmd">ylctl status 10.20.30.211</span>
+Network  DHCP, 10.20.30.211/255.255.255.0, gateway 10.20.30.1, DNS 1.1.1.1, 1.0.0.1
+VLAN     0
+Link     100Mbps Full Duplex
+Uptime   0 days 01:00
+
+ACCOUNT                  REGISTRATION  CODE
+1  1004@pbx.example.net  registered    <span class="b" style="color:#5df2b0">2</span>
+2  -                     disabled      <span class="d">0</span>
+3  -                     disabled      <span class="d">0</span>
+4  -                     disabled      <span class="d">0</span>
+5  -                     disabled      <span class="d">0</span>
+6  -                     disabled      <span class="d">0</span>
+</code></pre></div><figcaption><b>Registration state at a glance</b>Network details plus one row per SIP account with the registration state. <a class="dl" href="assets/shots/status.png" download>PNG ↓</a></figcaption></figure><figure class="shot reveal "><div class="term"><div class="term-head"><i></i><i></i><i></i><span>ylctl</span></div><pre><code><span class="prompt">$</span> <span class="cmd">ylctl discover 10.20.30.211/32 --yes</span>
+scanning 1 addresses in 10.20.30.211/32 (32 workers, 100 probes/s)...
+ADDRESS    MODEL  FIRMWARE    PORT         CERT SHA-256
+10.20.30.211  T41S   66.85.0.79  443/https  30a376f191b6a0df...
+</code></pre></div><figcaption><b>Find phones on your subnet</b>Probes a private range, fetches only the public login page, and never logs in. <a class="dl" href="assets/shots/discover.png" download>PNG ↓</a></figcaption></figure>
+    <figure class="shot reveal "><div class="term"><div class="term-head"><i></i><i></i><i></i><span>ylctl</span></div><pre><code><span class="prompt">$</span> <span class="cmd">ylctl autop show 10.20.30.212</span>
+FIELD                  VALUE
+EnablePNP              1
+EnableDHCPOption       1
+OptionType             
+OptionTypeIPv6         
+ServerURL              
+User                   
+Password               ********
+AESKey16               ********
+AESKey16MAC            ********
+PowerOn                1
+Repeat                 1
+RepeatMinutes          60
+EnableWeekly           0
+WeeklyUpgradeInterval  0
+InactivityTimeExpire   0
+WeeklyBeginTime        00:00
+WeeklyEndTime          00:00
+WeeklyMask             0123456
+FlexibleSwitch         0
+FlexibleInterval       30
+FlexibleBeginTime      02:00
+FlexibleEndTime        
+</code></pre></div><figcaption><b>Read Auto Provision settings</b>Secrets are always masked. Here the phone still has PnP and the DHCP option on. <a class="dl" href="assets/shots/autop.png" download>PNG ↓</a></figcaption></figure><figure class="shot reveal "><div class="term"><div class="term-head"><i></i><i></i><i></i><span>ylctl</span></div><pre><code><span class="prompt">$</span> <span class="cmd">ylctl adopt 10.20.30.212 --url https://pbx.example.net/webhooks/provision/TOKEN/ --disable-dhcp --disable-pnp --dry-run</span>
+dry run, would change on 10.20.30.212:
+  AutoProvisionServerURL           (empty) -&gt; https://pbx.example.net/webhooks/provision/TOKEN/
+  AutoProvisionEnableDHCPOption    1 -&gt; 0
+  AutoProvisionEnablePNP           1 -&gt; 0
+dry run: would POST q=write with fields AutoProvisionEnableDHCPOption, AutoProvisionEnablePNP, AutoProvisionServerURL and the CSRF token, then POST q=autopnow. Nothing was sent.
+</code></pre></div><figcaption><b>Preview changes before you make them</b>Every write shows a before/after diff. --dry-run sends nothing. <a class="dl" href="assets/shots/adopt.png" download>PNG ↓</a></figcaption></figure>
+    <figure class="shot reveal "><div class="term"><div class="term-head"><i></i><i></i><i></i><span>ylctl</span></div><pre><code><span class="prompt">$</span> <span class="cmd">ylctl</span>
+
+<span style="color:#7cb4ff">    .--------------------------.</span>    <span class="b" style="color:#7de4f2"></span>
+<span style="color:#7cb4ff">   /  </span><span style="color:#5cd6e6">.--------------------.</span><span style="color:#7cb4ff">    \</span>   <span class="b" style="color:#5cd6e6"></span>
+<span style="color:#7cb4ff">  |   </span><span style="color:#5cd6e6">| ylctl         [ok] |</span><span style="color:#7cb4ff">  ==|</span>   <span class="b" style="color:#7cb4ff">          _      _   _ </span>
+<span style="color:#7cb4ff">  |   </span><span style="color:#5cd6e6">| &gt; discover  capture|</span><span style="color:#7cb4ff">    |</span>   <span class="b" style="color:#6aa8ff">    _   _| | ___| |_| |</span>
+<span style="color:#7cb4ff">  |   </span><span style="color:#5cd6e6">| &gt; logs      status |</span><span style="color:#7cb4ff">    |</span>   <span class="b" style="color:#d6bcff">   | | | | |/ __| __| |</span>
+<span style="color:#7cb4ff">  |   </span><span style="color:#5cd6e6">'--------------------'</span><span style="color:#7cb4ff">    |</span>   <span class="b" style="color:#c4a8ff">   | |_| | | (__| |_| |</span>
+<span style="color:#7cb4ff">  |   </span><span class="d"> (o)(o)(o)(o)   [ ^ ]     </span><span style="color:#7cb4ff">|</span>   <span class="b" style="color:#7de4f2">    \__, |_|\___|\__|_|</span>
+<span style="color:#7cb4ff">  |   </span><span class="d"> [1][2][3]    &lt;( OK )&gt;    </span><span style="color:#7cb4ff">|</span>   <span class="b" style="color:#5cd6e6">    |___/              </span>
+<span style="color:#7cb4ff">  |   </span><span class="d"> [4][5][6]      [ v ]     </span><span style="color:#7cb4ff">|</span>   
+<span style="color:#7cb4ff">  |   </span><span class="d"> [7][8][9]                </span><span style="color:#7cb4ff">|</span>   <span class="d">   drive Yealink phones from a terminal</span>
+<span style="color:#7cb4ff">  |   </span><span class="d"> [*][0][#]   (( ))(( ))   </span><span style="color:#7cb4ff">|</span>   <span class="d">   by Jay Peters @ Netquor Technologies  -  www.netquor.com</span>
+<span style="color:#7cb4ff">   \____________________________/</span>   
+
+<span class="b" style="color:#5cd6e6">  [h]</span> commands   <span class="b" style="color:#5cd6e6">[e]</span> examples   <span class="b" style="color:#5cd6e6">[s]</span> safety   <span class="b" style="color:#5cd6e6">[a]</span> about   <span class="b" style="color:#5cd6e6">[q]</span> quit
+
+</code></pre></div><figcaption><b>Interactive home screen</b>Run ylctl with no arguments for the guided home screen. <a class="dl" href="assets/shots/home.png" download>PNG ↓</a></figcaption></figure><figure class="shot reveal "><div class="term"><div class="term-head"><i></i><i></i><i></i><span>ylctl</span></div><pre><code><span class="prompt">$</span> <span class="cmd">ylctl --json status 10.20.30.211</span>
+{
+  "info": {
+    "model": "T41S",
+    "firmware": "66.85.0.79",
+    "hardware": "68.0.0.0.0.0.0",
+    "mac": "80:5E:C0:00:00:0B",
+    "ip": "10.20.30.211",
+    "uptime_seconds": 3623,
+    "uptime": "0 days 01:00"
+  },
+  "network": {
+    "wan_type": "DHCP",
+    "ip": "10.20.30.211",
+    "mask": "255.255.255.0",
+    "gateway": "10.20.30.1",
+    "dns1": "1.1.1.1",
+    "dns2": "1.0.0.1",
+    "vlan_id": "0",
+    "link": "100Mbps Full Duplex"
+  },
+  "accounts": [
+    {
+      "index": 1,
+      "account": "1004@pbx.example.net",
+      "state": {
+        "code": 2,
+        "state": "registered",
+        "observed_live": true
+      }
+    },
+  ...
+</code></pre></div><figcaption><b>JSON for scripts</b>Every read command speaks JSON, so it drops into shell scripts and monitoring. <a class="dl" href="assets/shots/json.png" download>PNG ↓</a></figcaption></figure>
+    <figure class="shot reveal wide"><div class="term"><div class="term-head"><i></i><i></i><i></i><span>ylctl</span></div><pre><code><span class="prompt">$</span> <span class="cmd">YLCTL_PASSWORD=wrong ylctl status 10.20.30.211; echo $?</span>
+ylctl: authentication failed: wrong username or password (phone code -3)
+4
+</code></pre></div><figcaption><b>Safe failure, distinct exit codes</b>Wrong passwords are never retried, so a phone does not lock its web login. Exit 4 means authentication failed. <a class="dl" href="assets/shots/authfail.png" download>PNG ↓</a></figcaption></figure>
+  </div>
+</section>
+
+<section id="features" class="section">
+  <div class="section-head"><p class="eyebrow">Features</p><h2>Diagnose, then bring up.</h2><p class="muted">Built for admins who set up Yealink phones for a PBX and need answers without clicking through web pages.</p></div>
+  <div class="grid"><div class="card glass tone-teal"><h3>Discover</h3><p>Probe a private subnet for phones. It reads only the public login page and never logs in. Rate-limited, with consent.</p></div><div class="card glass tone-blue"><h3>Read</h3><p>info, status, autop show and account show give model, firmware, registration state and provisioning settings. Secrets stay masked.</p></div><div class="card glass tone-violet"><h3>Provision</h3><p>adopt points a phone at your provisioning server and triggers a fetch, with a before/after diff and --dry-run.</p></div><div class="card glass tone-teal"><h3>Credentials</h3><p>Passwords from the environment, OS keychain or a prompt. Certificates pinned on first use.</p></div><div class="card glass tone-blue"><h3>Capture and logs</h3><p>Live syslog and packet capture follow, straight from the phone's own web interface.</p></div><div class="card glass tone-violet"><h3>Screens and logo</h3><p>Push XML screens, build screensavers, and set the LCD logo on monochrome models.</p></div></div>
+</section>
+
+<section id="install" class="section">
+  <div class="section-head"><p class="eyebrow">Install</p><h2>Up in a minute.</h2></div>
+  <div class="glass cmdbox"><code id="c1">go install github.com/Netquor/ylctl/cmd/ylctl@latest</code><button class="copy" data-copy="#c1" type="button">Copy</button></div>
+  <p class="muted" style="margin:.8rem 0 1.4rem">Needs Go 1.22 or newer. Or download an archive for macOS, Linux or Windows (amd64 and arm64) from <a href="https://github.com/Netquor/ylctl/releases/latest" rel="noopener">Releases</a> and verify it against <code>checksums.txt</code>.</p>
+  <div class="glass cmdbox"><code id="c2">ylctl discover   # then: ylctl status &lt;phone-ip&gt;</code><button class="copy" data-copy="#c2" type="button">Copy</button></div>
+</section>
+
+<section id="safety" class="section">
+  <div class="section-head"><p class="eyebrow">Safety</p><h2>Careful by default.</h2><p class="muted">Phones are fragile and web logins can lock. ylctl is built to avoid surprises.</p></div>
+  <div class="grid cols4">
+    <div class="card glass flat"><h3>Private ranges only</h3><p>discover refuses public ranges and anything bigger than /22 without an explicit override, and asks for consent.</p></div>
+    <div class="card glass flat"><h3>Never retries passwords</h3><p>Stops at the first failure or lock so the phone's web login is not locked out.</p></div>
+    <div class="card glass flat"><h3>Diff, dry-run, verify</h3><p>Writes show before/after, support --dry-run, and re-read the page to confirm.</p></div>
+    <div class="card glass flat"><h3>Secrets stay hidden</h3><p>Passwords, keys and tokens print as ********. Provisioning URLs are truncated unless --reveal.</p></div>
+  </div>
+  <div class="glass tblwrap" style="margin-top:1.5rem"><table class="tbl"><thead><tr><th>Command</th><th>Effect on the phone</th></tr></thead><tbody>
+  <tr><td>discover</td><td>Read-only: one TCP connect and one GET of the public login page per address.</td></tr>
+  <tr><td>info, status, autop show, account show</td><td>Read-only (logs in; the phone records a web session).</td></tr>
+  <tr><td>provision-now</td><td>Phone fetches its provisioning files now and applies what the server sends.</td></tr>
+  <tr><td>adopt, autop set</td><td>Changes settings (provisioning server URL and named Auto Provision fields).</td></tr>
+  <tr><td>password set / recover</td><td>Changes the web admin password, with typed confirmation.</td></tr>
+  </tbody></table></div>
+  <p class="notice glass" style="margin-top:1.2rem">Status: 0.x. Verified on two lab Yealink T41S phones. Everything is reverse-engineered from the phones' own web interface and can change between firmware versions. ylctl is not affiliated with Yealink.</p>
+</section>
+
+<section id="faq" class="section">
+  <div class="section-head"><p class="eyebrow">FAQ</p><h2>Common questions</h2></div>
+  <div class="faq"><details class="glass" open><summary>Does ylctl work with Yealink T41S phones?</summary><p>Yes. ylctl has been verified on two lab Yealink T41S phones (firmware 66.85.0.79 and 66.86.0.15). Other Yealink T4x models may work because they share a web interface, but they have not been verified. Test on a spare phone first.</p></details><details class="glass"><summary>Is ylctl affiliated with Yealink?</summary><p>No. ylctl is an independent open-source project from Netquor Technologies. It talks to the phone's own web interface and was reverse-engineered from it, so behavior can change between firmware versions.</p></details><details class="glass"><summary>How do I point a Yealink phone at a provisioning server from the command line?</summary><p>Use ylctl adopt with --url to set the Auto Provision server URL and trigger a fetch. Add --disable-dhcp and --disable-pnp to switch off DHCP option and PnP discovery, and --dry-run to preview the change first.</p></details><details class="glass"><summary>Can ylctl lock my phone or factory reset it?</summary><p>ylctl never retries a wrong password, so it will not lock the web login by repeated failures, and it stops at the first lock with exit code 5. This version has no factory reset, firmware upgrade, config import or reboot-on-write behavior.</p></details><details class="glass"><summary>How are passwords and certificates handled?</summary><p>Passwords are never flags. They come from YLCTL_PASSWORD, the OS keychain, or a prompt without echo. Phone TLS certificates are pinned on first use, and a changed fingerprint is always a hard error.</p></details><details class="glass"><summary>Is ylctl free?</summary><p>Yes. It is Apache-2.0 licensed and free to use, fork and improve. There is no telemetry and no self-update.</p></details></div>
+</section>
+
+<section id="contact" class="section">
+  <div class="section-head center"><p class="eyebrow">Built in Fargo–Moorhead</p><h2>Free and open source.</h2>
+    <p class="muted">ylctl is part of Netquor Development, the public engineering and research projects of Netquor Technologies.</p>
+    <div class="cta-row center"><a class="btn primary" href="https://github.com/Netquor/ylctl" rel="noopener">Star on GitHub ↗</a><a class="btn" href="https://netquor.dev" rel="noopener">More projects</a><a class="btn" href="https://netquor.com" rel="noopener">netquor.com</a></div></div>
+</section>
+</main>
+<footer class="footer">
+  <div class="foot-brand"><img src="assets/brand/icon-svg-nq-emblem-color-dark.svg" alt="" width="22" height="25"><span>© <span id="year">2026</span> <a href="https://netquor.com" rel="noopener">Netquor Technologies</a>. All code is public and free/open-source. Not affiliated with Yealink.</span></div>
+  <nav aria-label="Footer"><a href="https://netquor.dev" rel="noopener">netquor.dev</a><a href="https://github.com/Netquor/ylctl" rel="noopener">GitHub</a><a href="https://github.com/Netquor/ylctl/releases" rel="noopener">Releases</a></nav>
+</footer>
+</body></html>
